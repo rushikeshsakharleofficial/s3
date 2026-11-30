@@ -1,0 +1,39 @@
+1
+00:00:02,400 --> 00:00:07,103
+Wait, One Password got breached through one GitHub account? How?
+
+2
+00:00:07,183 --> 00:00:14,385
+One employee account. Imagine a society watchman who hands over keys to anyone holding a valid visitor slip.
+
+3
+00:00:14,465 --> 00:00:17,428
+So the attacker just walked in? What did they reach?
+
+4
+00:00:17,508 --> 00:00:22,017
+Private source code. Then the build and release system.
+
+5
+00:00:22,098 --> 00:00:25,352
+The build system? Why is that scarier than the code?
+
+6
+00:00:25,431 --> 00:00:33,750
+Because it holds powerful secrets. Reports say they pushed bad code to backend services, and those pulled customer records.
+
+7
+00:00:33,830 --> 00:00:37,550
+Hmm. So the vaults are gone? Should everyone panic?
+
+8
+00:00:37,630 --> 00:00:43,775
+No. Vaults and recovery keys were not taken. Names, emails and public keys were.
+
+9
+00:00:43,855 --> 00:00:47,459
+Okay, what can I do in five minutes on my own repos?
+
+10
+00:00:47,539 --> 00:00:55,000
+Swap long-lived tokens for short-lived tokens, and turn on two-factor authentication. Save this for your next deploy.

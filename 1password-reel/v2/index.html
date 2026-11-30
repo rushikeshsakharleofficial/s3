@@ -1,0 +1,101 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>One Account v2</title>
+<style>
+@font-face{font-family:Arch;src:url(fonts/Archivo.ttf);font-weight:100 900}
+@font-face{font-family:Mono;src:url(fonts/IBMPlexMono-Regular.ttf);font-weight:400}
+@font-face{font-family:Mono;src:url(fonts/IBMPlexMono-SemiBold.ttf);font-weight:600}
+html,body{margin:0;background:#FF922B;overflow:hidden}canvas{display:block}
+</style></head><body><canvas id="c"></canvas>
+<script src="timeline.js"></script>
+<script type="module">
+import {clamp,seg,eo} from '/core/lib.js';
+const W=1080,H=1920,cv=document.getElementById('c');cv.width=innerWidth;cv.height=innerHeight;
+const ctx=cv.getContext('2d'),K=innerWidth/W;
+const BG='#FF922B',CARD='#FFF8F0',INK='#111',T2='#555',PINK='#D6336C',BLUE='#3B5BDB',ROH='#FF7A59',MEE='#3B5BDB';
+const TL=window.TL;window.DUR=TL.DUR;const C=TL.cues,L=TL.lines;
+window.EV=[...Object.entries(C).map(([n,t])=>({t,type:n})),...L.map(l=>({t:l.t0,type:'line'+l.sp}))];
+function font(sz,w=700,f='Arch'){ctx.font=`${w} ${sz}px ${f}`}
+function txt(s,x,y,sz,col=INK,o={}){font(sz,o.w||700,o.f||'Arch');ctx.fillStyle=col;ctx.textAlign=o.al||'left';ctx.textBaseline='alphabetic';ctx.globalAlpha=o.a??1;ctx.fillText(s,x,y);ctx.globalAlpha=1}
+function rect(x,y,w,h,fill,stroke,lw=5,dash){ctx.save();if(fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;if(dash)ctx.setLineDash(dash);ctx.strokeRect(x,y,w,h)}ctx.restore()}
+function flash(t,t0,x,y,w,h){const d=t-t0;if(d>=0&&d<.13){ctx.fillStyle=`rgba(17,17,17,${.35*(1-d/.13)})`;ctx.fillRect(x,y,w,h)}}
+const on=(t,c)=>t>=c;
+function tick(x,y,s,col=PINK){ctx.save();ctx.fillStyle=col;ctx.fillRect(x,y,s,s);ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+s*.2,y+s*.52);ctx.lineTo(x+s*.43,y+s*.74);ctx.lineTo(x+s*.8,y+s*.26);ctx.stroke();ctx.restore()}
+function cross(x,y,s){ctx.save();ctx.strokeStyle=PINK;ctx.lineWidth=5;ctx.strokeRect(x,y,s,s);ctx.beginPath();ctx.moveTo(x+10,y+10);ctx.lineTo(x+s-10,y+s-10);ctx.moveTo(x+s-10,y+10);ctx.lineTo(x+10,y+s-10);ctx.stroke();ctx.restore()}
+function wrap(s,maxw,sz){font(sz,700);const w=s.split(' ');const out=[];let cur='';for(const x of w){const n=cur?cur+' '+x:x;if(ctx.measureText(n).width>maxw&&cur){out.push(cur);cur=x}else cur=n}out.push(cur);return out}
+function frame(){ctx.save();ctx.fillStyle='rgba(0,0,0,.13)';for(let y=20;y<H;y+=40)for(let x=20;x<W;x+=40){ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}ctx.restore();
+ ctx.fillStyle=INK;ctx.fillRect(54,154,1000,1600);ctx.fillStyle=CARD;ctx.fillRect(40,140,1000,1600);ctx.strokeStyle=INK;ctx.lineWidth=8;ctx.strokeRect(40,140,1000,1600);
+ ['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{ctx.beginPath();ctx.arc(86+i*40,186,13,0,7);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=4;ctx.stroke()});
+ txt('sysupdate_',60,100,40,INK,{f:'Mono',w:600});
+ ctx.fillStyle=INK;ctx.fillRect(660,60,360,52);txt('NEWS · NOV 2026',840,96,26,BG,{al:'center',f:'Mono',w:600});
+ txt('SysUpdate | Sysadmin & Linux',W/2,1830,30,INK,{al:'center',w:800})}
+function box(x,y,w,h,a,b,t,t0,hot,n){if(!on(t,t0))return;rect(x,y,w,h,'#fff',hot?PINK:INK,hot?7:5);flash(t,t0,x,y,w,h);txt(a,x+36,y+h/2+(b?4:20),h>150?66:56,hot?PINK:INK);if(b)txt(b,x+36,y+h/2+48,28,T2,{f:'Mono',w:400});if(n)txt(n,x+w-30,y+h/2+16,48,'#bbb',{al:'right',f:'Mono',w:600})}
+function link(x,y1,y2,t,t0){const p=eo(seg(t,t0-.35,t0));if(p<=0)return;ctx.save();ctx.strokeStyle=PINK;ctx.lineWidth=5;ctx.setLineDash([14,10]);ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(x,y1+(y2-y1)*p);ctx.stroke();ctx.restore()}
+function circle(cx,cy,rx,ry,t,t0,d=.5){const p=eo(seg(t,t0,t0+d));if(p<=0)return;ctx.save();ctx.strokeStyle=PINK;ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,-Math.PI/2,-Math.PI/2+p*Math.PI*2);ctx.stroke();ctx.restore()}
+
+// ---------- speakers + subtitles
+function avatars(t,cur){const sets=[['R','ROHAN',250,ROH],['M','MEERA',830,MEE]];
+ for(const [k,name,cx,col] of sets){const act=cur&&cur.sp===k;let e=0;if(act){const fi=Math.min(cur.env.length-1,Math.floor((t-cur.t0)*30));e=cur.env[Math.max(0,fi)]||0}
+  const cy=380,r=92+(act?e*14:0);
+  if(act){ctx.beginPath();ctx.arc(cx,cy,r+18+e*16,0,7);ctx.strokeStyle=col;ctx.lineWidth=6;ctx.globalAlpha=.5;ctx.stroke();ctx.globalAlpha=1}
+  ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=6;ctx.stroke();
+  txt(k,cx,cy+34,100,'#fff',{al:'center',w:900});
+  ctx.fillStyle=act?INK:'#e6e0d4';ctx.fillRect(cx-90,cy+128,180,46);txt(name,cx,cy+162,28,act?'#fff':T2,{al:'center',f:'Mono',w:600});}
+ // sound bars between
+ if(cur){const e=cur.env[Math.max(0,Math.min(cur.env.length-1,Math.floor((t-cur.t0)*30)))]||0;const dir=cur.sp==='R'?1:-1;
+  for(let i=0;i<5;i++){const h=14+e*(30+i*7)*(i%2?.8:1);ctx.fillStyle=INK;ctx.fillRect(540-60+i*28,380-h/2,16,h)}}}
+function subtitle(t,cur){if(!cur)return;const col=cur.sp==='R'?ROH:MEE;const lines=wrap(cur.text,820,46);const h=lines.length*58+50,y0=1690-h;
+ rect(80,y0,920,h,'#fff',INK,5);ctx.fillStyle=col;ctx.fillRect(80,y0,18,h);
+ lines.forEach((s,i)=>{font(46,700);ctx.textAlign='left';ctx.fillStyle=INK;ctx.fillText(s,122,y0+58+i*58)})}
+
+// ---------- scene panels (y 600..1280)
+function panel(t,cur){const i=cur?cur.i:-1;
+ if(i===0){txt('ONE',90,820,230,INK);circle(290,720,230,150,t,L[0].t0+.8,.6);txt('ACCOUNT',90,1000,170,BLUE);
+  if(on(t,L[0].t0+1.2))rect(90,1070,860,230,'#111');['$ git push origin main','> session: new device','> token: valid'].forEach((s,k)=>{if(on(t,L[0].t0+1.2+k*.5))txt(s,120,1130+k*60,34,k===2?'#ff8ad1':'#8ce99a',{f:'Mono',w:400})});}
+ if(i===1){txt('THE ANALOGY',90,650,60,INK);
+  if(on(t,C.slip)){box(90,700,860,190,'VISITOR SLIP','valid token',t,C.slip,false,'01')}
+  if(on(t,C.keys)){link(540,890,1000,t,C.keys);box(90,1000,860,190,'SOCIETY KEYS','full access',t,C.keys,true,'02')}}
+ if(i===2||i===3){txt('THE CHAIN',90,650,64,INK);
+  box(90,700,860,150,'ACCOUNT','employee GitHub',t,C.acct,i===2,'01');
+  if(on(t,C.src)){link(540,850,900,t,C.src);box(90,900,860,150,'SOURCE CODE','private repos',t,C.src,false,'02')}
+  if(on(t,C.cicd)){link(540,1050,1100,t,C.cicd);box(90,1100,860,150,'CI / CD','build + release',t,C.cicd,i===3,'03')}}
+ if(i===4||i===5){txt('THE CHAIN',90,650,64,INK);
+  box(90,700,860,150,'CI / CD','powerful secrets',t,0,true,'03');
+  if(on(t,C.secrets)){for(let k=0;k<3;k++){ctx.fillStyle=PINK;ctx.beginPath();ctx.arc(650+k*90,775,26,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(644+k*90,775,12,34)}flash(t,C.secrets,90,700,860,150)}
+  if(on(t,C.backend)){link(540,850,900,t,C.backend);box(90,900,860,150,'BACKEND','bad code pushed',t,C.backend,false,'04')}
+  if(on(t,C.records)){link(540,1050,1100,t,C.records);box(90,1100,860,150,'RECORDS','customer data',t,C.records,true,'05');circle(540,1175,470,105,t,C.records+.3,.5)}}
+ if(i===6||i===7){txt('WHAT LEFT',90,650,64,INK);
+  rect(90,690,860,300,'#fff',INK);txt('TAKEN',126,750,44,PINK);
+  [['names',0],['emails',1],['public keys',2]].forEach(([s,k])=>{const t0=C.taken+k*.7;if(on(t,t0)&&i===7||i===6&&false)return;});
+  if(i===7){[['names',0],['emails',.8],['public keys',1.6]].forEach(([s,d],k)=>{if(on(t,C.taken+d)){tick(126,785+k*62,40);txt(s,190,818+k*62,44,INK,{w:600})}})}
+  rect(90,1020,860,260,on(t,C.nottaken)?'#fff':'rgba(255,255,255,.4)',INK,5,[12,8]);txt('NOT TAKEN',126,1080,44,T2);
+  if(i===7){[['vaults',0],['recovery keys',.9]].forEach(([s,d],k)=>{if(on(t,C.nottaken+d)){cross(126,1115+k*70,40);txt(s,190,1148+k*70,44,INK,{w:600})}})}
+  if(i===6){txt('?',500,880,200,'#ddd',{al:'center'})}}
+ if(i===8){txt('YOUR 5-MIN FIX',90,650,64,INK);rect(90,700,860,230,'#fff',INK,5,[12,8]);txt('???',130,860,150,'#ddd',{f:'Mono',w:600});rect(90,980,860,230,'#fff',INK,5,[12,8]);txt('???',130,1140,150,'#ddd',{f:'Mono',w:600})}
+ if(i===9){txt('YOUR 5-MIN FIX',90,650,64,INK);
+  if(on(t,C.fix1)){rect(90,700,860,230,'#111');flash(t,C.fix1,90,700,860,230);txt('short-lived',120,790,60,'#8ce99a',{f:'Mono',w:600});txt('tokens',120,880,60,'#8ce99a',{f:'Mono',w:600});circle(520,810,470,115,t,C.fix1+.5,.5)}
+  if(on(t,C.fix2)){rect(90,980,860,230,'#111');flash(t,C.fix2,90,980,860,230);txt('2FA: ON',120,1120,92,'#ff8ad1',{f:'Mono',w:600})}}
+}
+function intro(t){const a=eo(seg(t,0,.25));
+ txt('sysupdate_',W/2,520,84,INK,{al:'center',f:'Mono',w:600});
+ rect(190,570,700,16,INK);
+ txt('ONE GITHUB',W/2,790,118,INK,{al:'center'});txt('ACCOUNT.',W/2,930,150,BLUE,{al:'center'});
+ circle(W/2,750,420,110,t,.5,.6);
+ if(on(t,1.0)){rect(160,1060,760,230,'#111');flash(t,1.0,160,1060,760,230);txt('$ how did 1Password',200,1150,36,'#8ce99a',{f:'Mono',w:600});txt('> get breached?_',200,1210,36,'#ff8ad1',{f:'Mono',w:600})}
+ if(on(t,1.5))txt('Rohan x Meera explain it',W/2,1380,42,T2,{al:'center',w:700})}
+function outro(t,t0){const u=t-t0;
+ txt('SAVE THIS',W/2,520,130,INK,{al:'center'});txt('for your next deploy',W/2,640,56,BLUE,{al:'center'});
+ if(u>.3){rect(120,720,840,300,'#111');flash(t,t0+.3,120,720,840,300);txt('$ rotate --tokens',160,810,40,'#8ce99a',{f:'Mono',w:600});txt('$ enable --2fa',160,880,40,'#8ce99a',{f:'Mono',w:600});txt('$ ship --safely_',160,950,40,'#ff8ad1',{f:'Mono',w:600})}
+ if(u>.9){rect(120,1080,840,150,PINK);flash(t,t0+.9,120,1080,840,150);txt('Send to a teammate',W/2,1140,54,'#fff',{al:'center',w:800});txt('who runs servers',W/2,1200,48,'#fff',{al:'center',w:700})}
+ if(u>1.4)txt('Sources: Help Net Security, BleepingComputer',W/2,1310,30,T2,{al:'center',f:'Mono',w:400});
+ if(u>1.4)txt('Follow @sysupdate_ for more',W/2,1380,40,INK,{al:'center',w:800})}
+
+window.render=t=>{ctx.setTransform(K,0,0,K,0,0);rect(0,0,W,H,BG);frame();
+ const cur=L.find(l=>t>=l.t0-.05&&t<l.t0+l.d+.1);ctx.save();
+ if(t<TL.intro){ctx.translate(0,40);intro(t)}
+ else if(t>=TL.outro){ctx.translate(0,40);outro(t,TL.outro)}
+ else{avatars(t,cur||L.filter(l=>l.t0<=t).pop());panel(t,cur||L.filter(l=>l.t0<=t).pop());ctx.restore();ctx.save();subtitle(t,cur)}
+ ctx.restore();
+ for(const c of [TL.intro,TL.outro,...L.map(l=>l.t0)]){const d=t-c;if(d>=0&&d<.1){ctx.fillStyle=`rgba(255,255,255,${.55*(1-d/.1)})`;ctx.fillRect(0,0,W,H)}}};
+window.TEXTS=()=>[];
+Promise.all(['700 40px Arch','400 20px Mono','600 20px Mono'].map(f=>document.fonts.load(f))).then(()=>{window.READY=true});
+</script></body></html>
