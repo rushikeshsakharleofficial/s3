@@ -11,7 +11,7 @@ html,body{margin:0;background:#0B0C0E;overflow:hidden}canvas{display:block}
 import {clamp,seg,eo,mulberry} from '/core/lib.js';
 const W=1080,H=1920,cv=document.getElementById('c');cv.width=innerWidth;cv.height=innerHeight;
 const ctx=cv.getContext('2d');const K=innerWidth/W;
-const BG='#0B0C0E',PN='#141619',HL='#2E3238',TX='#ECEAE4',T2='#8B9097',TK='#4A4F57',RED='#FF4A2E';
+const BG='#FF922B',PN='#FFF8F0',HL='#111111',TX='#111111',T2='#555555',TK='#9a9a9a',RED='#D6336C',ACC='#3B5BDB',CARD='#FFF8F0',INK='#111111';
 window.DUR=44;
 const SUBS=[[0.3,4.7,'One hijacked GitHub account.'],[5.2,9.6,'Private source code, then the build system.'],[9.8,14.6,'Bad code pushed. Customer records pulled.'],
 [15.2,19.6,'Taken: names, emails, public keys.'],[19.8,24.3,'Not taken: vaults or recovery keys.'],[25.4,28.4,'No sign the tokens were used.'],
@@ -24,8 +24,8 @@ function font(sz,w=700,f='Arch'){ctx.font=`${w} ${sz}px ${f}`}
 function txt(id,s,x,y,sz,col=TX,o={}){font(sz,o.w||700,o.f||'Arch');ctx.fillStyle=col;ctx.textAlign=o.al||'left';ctx.textBaseline='alphabetic';
  if(o.a!=null)ctx.globalAlpha=o.a;ctx.fillText(s,x,y);ctx.globalAlpha=1;const w=ctx.measureText(s).width;
  const x0=o.al==='center'?x-w/2:o.al==='right'?x-w:x;TXT.push({id,text:s,x0:x0,y0:y-sz,x1:x0+w,y1:y,pass:!!o.pass});return w}
-function rect(x,y,w,h,fill,stroke,lw=2,dash){ctx.save();if(fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;if(dash)ctx.setLineDash(dash);ctx.strokeRect(x,y,w,h)}ctx.restore()}
-function flash(t,t0,x,y,w,h){const d=t-t0;if(d>=0&&d<0.13){ctx.fillStyle=`rgba(255,255,255,${0.85*(1-d/0.13)})`;ctx.fillRect(x,y,w,h)}}
+function rect(x,y,w,h,fill,stroke,lw=2,dash){lw=Math.max(lw,5);ctx.save();if(fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;if(dash)ctx.setLineDash(dash);ctx.strokeRect(x,y,w,h)}ctx.restore()}
+function flash(t,t0,x,y,w,h){const d=t-t0;if(d>=0&&d<0.13){ctx.fillStyle=`rgba(17,17,17,${0.35*(1-d/0.13)})`;ctx.fillRect(x,y,w,h)}}
 const vis=(t,t0)=>t>=t0;
 function tag(id,s,x,y,col=T2){rect(x,y-14,6,12,col);txt(id,s,x+16,y,22,col,{w:400,f:'Mono'})}
 function tick(x,y,s,col=RED){ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.fillStyle=col;ctx.fillRect(x,y,s,s);ctx.beginPath();ctx.moveTo(x+s*.2,y+s*.52);ctx.lineTo(x+s*.43,y+s*.74);ctx.lineTo(x+s*.8,y+s*.26);ctx.stroke();ctx.restore()}
@@ -36,12 +36,12 @@ function grain(t){const r=mulberry(Math.floor(t*30)+7);ctx.save();ctx.globalAlph
 function secA(t){ // hook 0-5
  tag('a-tag','event · nov 2026',60,170);
  const a=t>0.05?1:0;
- if(a){txt('a1','ONE',60,520,260,TX);txt('a2','ACCOUNT',60,740,176,TX)}
+ if(a){txt('a1','ONE',60,520,260,TX);txt('a2','ACCOUNT',60,740,176,ACC)}
  // circle drawn clockwise around ONE
  const p=eo(seg(t,0.5,1.0));if(p>0){ctx.save();ctx.strokeStyle=RED;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(250,420,235,140,0,-Math.PI/2,-Math.PI/2+p*Math.PI*2);ctx.stroke();ctx.restore()}
- if(t>1.4){rect(60,880,W-120,440,PN,HL,2);
+ if(t>1.4){rect(60,880,W-120,440,'#111','#111',2);
   const L=['$ git push origin main','> author: employee@corp','> session: new device','> token: valid','> build: queued','> status: UNEXPECTED'];
-  L.forEach((s,i)=>{const t0=1.4+i*.42;const c=i===5?RED:i%2?T2:TX;txt('a-l'+i,type(s,t,t0,34).length===s.length?s:s,100,950+i*66,34,c,{w:i===5?600:400,f:'Mono',a:t>=t0?1:0})});
+  L.forEach((s,i)=>{const t0=1.4+i*.42;const c=i===5?'#FF8AD1':i%2?'#8ce99a':'#ffffff';txt('a-l'+i,type(s,t,t0,34).length===s.length?s:s,100,950+i*66,34,c,{w:i===5?600:400,f:'Mono',a:t>=t0?1:0})});
   flash(t,1.4,60,880,W-120,440)}
  if(t>2.0)txt('a-h','nov 19',60,1410,64,RED,{f:'Mono',w:600});
  if(t>2.0)txt('a-h2','investigation begins',60,1462,34,T2,{f:'Mono',w:400});
@@ -84,16 +84,22 @@ function secF(t){ // verdict 36-44
  rect(60,260,W-120,560,PN,HL,2);flash(t,36.4,60,260,W-120,560);
  txt('f1','KNOWN',100,340,48,TX);
  ['code + CI/CD reached','records copied','vaults untouched'].forEach((s,i)=>{if(!vis(t,36.9+i*.55))return;tick(100,390+i*130,40);txt('fk'+i,s,170,424+i*130,46,TX,{w:600})});
- if(t>=38.4){rect(60,880,W-120,330,'#17120F',RED,3,[16,10]);flash(t,38.4,60,880,W-120,330);
+ if(t>=38.4){rect(60,880,W-120,330,'#FFE3EE',RED,3,[16,10]);flash(t,38.4,60,880,W-120,330);
   txt('f2','UNRESOLVED',100,960,48,RED);txt('fu','How the account was hijacked',100,1050,50,TX,{w:600});txt('fu2','root-cause report promised',100,1110,30,T2,{f:'Mono',w:400})}
- if(t>=39.9){rect(60,1270,W-120,170,RED);flash(t,39.9,60,1270,W-120,170);txt('f3','PHISHING WAVE LIKELY',100,1365,58,'#0B0C0E',{w:800})}
+ if(t>=39.9){rect(60,1270,W-120,170,RED);flash(t,39.9,60,1270,W-120,170);txt('f3','PHISHING WAVE LIKELY',100,1365,58,'#fff',{w:800})}
 }
-function subs(t){for(const [a,b,s] of SUBS){if(t>=a&&t<b){font(46,700);ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=10;ctx.fillStyle=TX;ctx.fillText(s,W/2,1580);ctx.shadowBlur=0;TXT.push({id:'sub',text:s,x0:0,y0:0,x1:0,y1:0,pass:true})}}}
-window.render=t=>{TXT=[];ctx.setTransform(K,0,0,K,0,0);rect(0,0,W,H,BG);
- if(t<5)secA(t);else if(t<15)secB(t);else if(t<25.2)secC(t);else if(t<29)secD(t);else if(t<36)secE(t);else secF(t);
+function subs(t){for(const [a,b,s] of SUBS){if(t>=a&&t<b){font(42,700);ctx.textAlign='center';ctx.fillStyle=TX;ctx.fillText(s,W/2,1660);ctx.shadowBlur=0;TXT.push({id:'sub',text:s,x0:0,y0:0,x1:0,y1:0,pass:true})}}}
+function frame(){ctx.save();ctx.fillStyle='rgba(0,0,0,.13)';for(let y=20;y<H;y+=40)for(let x=20;x<W;x+=40){ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}ctx.restore();
+ ctx.fillStyle=INK;ctx.fillRect(54,154,1000,1600);ctx.fillStyle=CARD;ctx.fillRect(40,140,1000,1600);ctx.strokeStyle=INK;ctx.lineWidth=8;ctx.strokeRect(40,140,1000,1600);
+ ['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{ctx.beginPath();ctx.arc(86+i*40,186,13,0,7);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=4;ctx.stroke()});
+ txt('brand','sysupdate_',60,100,40,INK,{f:'Mono',w:600,pass:true});
+ ctx.fillStyle=INK;ctx.fillRect(660,60,360,52);txt('series','NEWS · NOV 2026',840,96,26,BG,{al:'center',f:'Mono',w:600,pass:true});
+ txt('foot','SysUpdate | Sysadmin & Linux',W/2,1830,30,INK,{al:'center',w:800,pass:true})}
+window.render=t=>{TXT=[];ctx.setTransform(K,0,0,K,0,0);rect(0,0,W,H,BG);frame();ctx.save();ctx.translate(0,125);
+ if(t<5)secA(t);else if(t<15)secB(t);else if(t<25.2)secC(t);else if(t<29)secD(t);else if(t<36)secE(t);else secF(t);ctx.restore();
  // rewind-style sweep line on cuts
- for(const c of [5,15,25.2,29,36]){const d=t-c;if(d>=0&&d<0.13){ctx.fillStyle=`rgba(255,255,255,${.6*(1-d/.13)})`;ctx.fillRect(0,0,W,H)}}
- subs(t);ctx.save();grain(t);ctx.restore()};
+ for(const c of [5,15,25.2,29,36]){const d=t-c;if(d>=0&&d<0.13){ctx.fillStyle=`rgba(255,255,255,${.7*(1-d/.13)})`;ctx.fillRect(0,0,W,H)}}
+ subs(t)};
 window.TEXTS=t=>{window.render(t);return TXT.filter(x=>!x.pass||x.id!=='sub')};
 document.fonts.load('700 40px Arch');document.fonts.load('400 20px Mono');document.fonts.load('600 20px Mono');
 Promise.all(['700 40px Arch','400 20px Mono','600 20px Mono'].map(f=>document.fonts.load(f))).then(()=>{window.READY=true});
