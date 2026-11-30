@@ -1,0 +1,39 @@
+1
+00:00:00,300 --> 00:00:04,700
+One hijacked GitHub account.
+
+2
+00:00:05,200 --> 00:00:09,600
+Private source code, then the build system.
+
+3
+00:00:09,800 --> 00:00:14,600
+Bad code pushed. Customer records pulled.
+
+4
+00:00:15,200 --> 00:00:19,600
+Taken: names, emails, public keys.
+
+5
+00:00:19,800 --> 00:00:24,300
+Not taken: vaults or recovery keys.
+
+6
+00:00:25,400 --> 00:00:28,400
+No sign the tokens were used.
+
+7
+00:00:29,000 --> 00:00:32,200
+Disabled. Revoked. Rotated.
+
+8
+00:00:32,400 --> 00:00:35,600
+Codes now ten characters.
+
+9
+00:00:36,000 --> 00:00:39,600
+Still unknown: how it was hijacked.
+
+10
+00:00:39,800 --> 00:00:43,400
+Expect phishing. Go direct. Don’t click.

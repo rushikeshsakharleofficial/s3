@@ -1,0 +1,4 @@
+Fonts (OFL): Archivo, IBM Plex Mono, Source Serif 4 (github.com/google/fonts, ofl/)
+Voice: Kokoro TTS (kokoro-onnx), voice am_michael, Apache-2.0, generated speech
+Sound: procedural, core/audio/sfx.py (Lemo-Opuscar library)
+Facts: public news reporting on the 1Password incident, Nov 2026; no logos, footage or screenshots used. The reel is a schematic, not a company document.

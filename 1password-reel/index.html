@@ -1,0 +1,100 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>One Account</title>
+<style>
+@font-face{font-family:Arch;src:url(fonts/Archivo.ttf);font-weight:100 900}
+@font-face{font-family:Mono;src:url(fonts/IBMPlexMono-Regular.ttf);font-weight:400}
+@font-face{font-family:Mono;src:url(fonts/IBMPlexMono-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Ser;src:url(fonts/SourceSerif4-Italic.ttf);font-style:italic}
+html,body{margin:0;background:#0B0C0E;overflow:hidden}canvas{display:block}
+</style></head><body><canvas id="c"></canvas>
+<script type="module">
+import {clamp,seg,eo,mulberry} from '/core/lib.js';
+const W=1080,H=1920,cv=document.getElementById('c');cv.width=innerWidth;cv.height=innerHeight;
+const ctx=cv.getContext('2d');const K=innerWidth/W;
+const BG='#0B0C0E',PN='#141619',HL='#2E3238',TX='#ECEAE4',T2='#8B9097',TK='#4A4F57',RED='#FF4A2E';
+window.DUR=44;
+const SUBS=[[0.3,4.7,'One hijacked GitHub account.'],[5.2,9.6,'Private source code, then the build system.'],[9.8,14.6,'Bad code pushed. Customer records pulled.'],
+[15.2,19.6,'Taken: names, emails, public keys.'],[19.8,24.3,'Not taken: vaults or recovery keys.'],[25.4,28.4,'No sign the tokens were used.'],
+[29.0,32.2,'Disabled. Revoked. Rotated.'],[32.4,35.6,'Codes now ten characters.'],[36.0,39.6,'Still unknown: how it was hijacked.'],[39.8,43.4,'Expect phishing. Go direct. Don’t click.']];
+const CH=[['ACCOUNT','employee GitHub',5.4],['SOURCE CODE','private repos',7.0],['CI / CD','build + release',9.0],['BACKEND','malicious push',10.9],['RECORDS','customer data',12.4]];
+const EVT=[[0.3,'thump'],[5.4,'key'],[7.0,'key'],[9.0,'key'],[10.9,'key'],[12.4,'hit'],[15.4,'paper'],[16.4,'paper'],[17.4,'paper'],[18.4,'paper'],[19.2,'paper'],[20.2,'tick'],[21.4,'tick'],[22.6,'tick'],[26.0,'ping'],[29.2,'tick'],[30.1,'tick'],[31.0,'tick'],[32.0,'tick'],[33.0,'tick'],[37.0,'paper'],[38.6,'paper'],[40.2,'key']];
+window.EV=EVT.map(([t,type])=>({t,type}));
+let TXT=[];
+function font(sz,w=700,f='Arch'){ctx.font=`${w} ${sz}px ${f}`}
+function txt(id,s,x,y,sz,col=TX,o={}){font(sz,o.w||700,o.f||'Arch');ctx.fillStyle=col;ctx.textAlign=o.al||'left';ctx.textBaseline='alphabetic';
+ if(o.a!=null)ctx.globalAlpha=o.a;ctx.fillText(s,x,y);ctx.globalAlpha=1;const w=ctx.measureText(s).width;
+ const x0=o.al==='center'?x-w/2:o.al==='right'?x-w:x;TXT.push({id,text:s,x0:x0,y0:y-sz,x1:x0+w,y1:y,pass:!!o.pass});return w}
+function rect(x,y,w,h,fill,stroke,lw=2,dash){ctx.save();if(fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;if(dash)ctx.setLineDash(dash);ctx.strokeRect(x,y,w,h)}ctx.restore()}
+function flash(t,t0,x,y,w,h){const d=t-t0;if(d>=0&&d<0.13){ctx.fillStyle=`rgba(255,255,255,${0.85*(1-d/0.13)})`;ctx.fillRect(x,y,w,h)}}
+const vis=(t,t0)=>t>=t0;
+function tag(id,s,x,y,col=T2){rect(x,y-14,6,12,col);txt(id,s,x+16,y,22,col,{w:400,f:'Mono'})}
+function tick(x,y,s,col=RED){ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.fillStyle=col;ctx.fillRect(x,y,s,s);ctx.beginPath();ctx.moveTo(x+s*.2,y+s*.52);ctx.lineTo(x+s*.43,y+s*.74);ctx.lineTo(x+s*.8,y+s*.26);ctx.stroke();ctx.restore()}
+function cross(x,y,s){ctx.save();ctx.strokeStyle=RED;ctx.lineWidth=5;ctx.strokeRect(x,y,s,s);ctx.beginPath();ctx.moveTo(x+10,y+10);ctx.lineTo(x+s-10,y+s-10);ctx.moveTo(x+s-10,y+10);ctx.lineTo(x+10,y+s-10);ctx.stroke();ctx.restore()}
+function type(s,t,t0,cps=26){return s.slice(0,Math.max(0,Math.floor((t-t0)*cps)))}
+function grain(t){const r=mulberry(Math.floor(t*30)+7);ctx.save();ctx.globalAlpha=.05;for(let i=0;i<260;i++){ctx.fillStyle=r()>.5?'#fff':'#000';ctx.fillRect(r()*W,r()*H,2,2)}ctx.restore()}
+
+function secA(t){ // hook 0-5
+ tag('a-tag','event · nov 2026',60,170);
+ const a=t>0.05?1:0;
+ if(a){txt('a1','ONE',60,520,260,TX);txt('a2','ACCOUNT',60,740,176,TX)}
+ // circle drawn clockwise around ONE
+ const p=eo(seg(t,0.5,1.0));if(p>0){ctx.save();ctx.strokeStyle=RED;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(250,420,235,140,0,-Math.PI/2,-Math.PI/2+p*Math.PI*2);ctx.stroke();ctx.restore()}
+ if(t>1.4){rect(60,880,W-120,440,PN,HL,2);
+  const L=['$ git push origin main','> author: employee@corp','> session: new device','> token: valid','> build: queued','> status: UNEXPECTED'];
+  L.forEach((s,i)=>{const t0=1.4+i*.42;const c=i===5?RED:i%2?T2:TX;txt('a-l'+i,type(s,t,t0,34).length===s.length?s:s,100,950+i*66,34,c,{w:i===5?600:400,f:'Mono',a:t>=t0?1:0})});
+  flash(t,1.4,60,880,W-120,440)}
+ if(t>2.0)txt('a-h','nov 19',60,1410,64,RED,{f:'Mono',w:600});
+ if(t>2.0)txt('a-h2','investigation begins',60,1462,34,T2,{f:'Mono',w:400});
+}
+function secB(t){ // chain 5-15
+ txt('b-h','THE CHAIN',60,170,92,TX);tag('b-t','reported · sequence',60,230);
+ const x=120,w=840,h=170,gap=50,y0=300;
+ CH.forEach(([a,b,t0],i)=>{if(!vis(t,t0))return;const y=y0+i*(h+gap);const last=i===4;
+  rect(x,y,w,h,PN,last?RED:HL,last?4:2);flash(t,t0,x,y,w,h);
+  txt('b'+i,a,x+40,y+90,70,last?RED:TX);txt('bs'+i,b,x+40,y+138,30,T2,{f:'Mono',w:400});
+  txt('bn'+i,'0'+(i+1),x+w-40,y+90,52,TK,{al:'right',f:'Mono',w:600});
+  if(i>0){const p=eo(seg(t,t0-0.35,t0));ctx.save();ctx.strokeStyle=RED;ctx.lineWidth=4;ctx.setLineDash([14,10]);ctx.beginPath();ctx.moveTo(W/2,y-gap);ctx.lineTo(W/2,y-gap+gap*p);ctx.stroke();ctx.restore()}
+ });
+ if(t>12.8){const p=eo(seg(t,12.8,13.3));ctx.save();ctx.strokeStyle=RED;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(540,y0+4*(h+gap)+85,470*p+1,120,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
+}
+function secC(t){ // taken / not taken 15-25
+ txt('c-h','WHAT LEFT',60,170,92,TX);
+ rect(60,230,W-120,640,PN,HL,2);flash(t,15.2,60,230,W-120,640);
+ txt('c1','TAKEN',100,310,52,RED);
+ ['names','email addresses','public keys','login parameters (SRP)','a few invite / recovery tokens'].forEach((s,i)=>{const t0=15.4+i*1.0;if(!vis(t,t0))return;tick(100,360+i*88,40);txt('ct'+i,s,170,392+i*88,46,TX,{w:600})});
+ if(t>=20.0){rect(60,930,W-120,520,PN,HL,2,[12,8]);flash(t,20.0,60,930,W-120,520);
+  txt('c2','NOT TAKEN',100,1010,52,T2);
+  ['vault contents','account recovery keys','keys that protect vaults'].forEach((s,i)=>{const t0=20.2+i*1.0;if(!vis(t,t0))return;cross(100,1060+i*110,40);txt('cn'+i,s,170,1094+i*110,50,TX,{w:600});if(vis(t,t0+.4)){}})}
+ if(t>=23.2)txt('c-n','source: company disclosure',60,1540,24,T2,{f:'Mono',w:400,pass:true});
+}
+function secD(t){ // 25-29 dots
+ txt('d-h','TOKENS USED?',60,170,92,TX);
+ const r=mulberry(5);const cols=14,rows=14;
+ for(let i=0;i<cols*rows;i++){const cx=100+(i%cols)*60,cy=300+Math.floor(i/cols)*60;const d=(i%cols+Math.floor(i/cols))*0.012;
+  if(!vis(t,25.3+d))continue;ctx.beginPath();ctx.arc(cx+10,cy+10,12,0,7);ctx.strokeStyle=TK;ctx.lineWidth=2;ctx.stroke()}
+ flash(t,25.3,60,260,W-120,860);
+ if(t>=26.3){txt('d-n','0',60,1420,360,RED,{w:800});txt('d-s','confirmed uses',420,1380,52,TX,{w:600});txt('d-s2','none seen so far',420,1440,34,T2,{f:'Mono',w:400})}
+}
+function secE(t){ // response 29-36
+ txt('e-h','THE FIX',60,170,92,TX);
+ [['account disabled','',29.2],['stolen token revoked','',30.1],['internal credentials rotated','',31.0],['GitHub + CI/CD locked down','',32.0],['codes: 6 digits → 10 chars','',33.0]].forEach(([s,u,t0],i)=>{if(!vis(t,t0))return;const y=260+i*220;rect(60,y,W-120,170,PN,HL,2);flash(t,t0,60,y,W-120,170);tick(100,y+65,44);txt('e'+i,s,180,y+105,50,TX,{w:600})})
+}
+function secF(t){ // verdict 36-44
+ txt('f-h','WHERE IT STANDS',60,170,86,TX);
+ rect(60,260,W-120,560,PN,HL,2);flash(t,36.4,60,260,W-120,560);
+ txt('f1','KNOWN',100,340,48,TX);
+ ['code + CI/CD reached','records copied','vaults untouched'].forEach((s,i)=>{if(!vis(t,36.9+i*.55))return;tick(100,390+i*130,40);txt('fk'+i,s,170,424+i*130,46,TX,{w:600})});
+ if(t>=38.4){rect(60,880,W-120,330,'#17120F',RED,3,[16,10]);flash(t,38.4,60,880,W-120,330);
+  txt('f2','UNRESOLVED',100,960,48,RED);txt('fu','How the account was hijacked',100,1050,50,TX,{w:600});txt('fu2','root-cause report promised',100,1110,30,T2,{f:'Mono',w:400})}
+ if(t>=39.9){rect(60,1270,W-120,170,RED);flash(t,39.9,60,1270,W-120,170);txt('f3','PHISHING WAVE LIKELY',100,1365,58,'#0B0C0E',{w:800})}
+}
+function subs(t){for(const [a,b,s] of SUBS){if(t>=a&&t<b){font(46,700);ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=10;ctx.fillStyle=TX;ctx.fillText(s,W/2,1580);ctx.shadowBlur=0;TXT.push({id:'sub',text:s,x0:0,y0:0,x1:0,y1:0,pass:true})}}}
+window.render=t=>{TXT=[];ctx.setTransform(K,0,0,K,0,0);rect(0,0,W,H,BG);
+ if(t<5)secA(t);else if(t<15)secB(t);else if(t<25.2)secC(t);else if(t<29)secD(t);else if(t<36)secE(t);else secF(t);
+ // rewind-style sweep line on cuts
+ for(const c of [5,15,25.2,29,36]){const d=t-c;if(d>=0&&d<0.13){ctx.fillStyle=`rgba(255,255,255,${.6*(1-d/.13)})`;ctx.fillRect(0,0,W,H)}}
+ subs(t);ctx.save();grain(t);ctx.restore()};
+window.TEXTS=t=>{window.render(t);return TXT.filter(x=>!x.pass||x.id!=='sub')};
+document.fonts.load('700 40px Arch');document.fonts.load('400 20px Mono');document.fonts.load('600 20px Mono');
+Promise.all(['700 40px Arch','400 20px Mono','600 20px Mono'].map(f=>document.fonts.load(f))).then(()=>{window.READY=true});
+</script></body></html>

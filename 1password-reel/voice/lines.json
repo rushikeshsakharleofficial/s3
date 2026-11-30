@@ -1,0 +1,8 @@
+[
+{"id":"l1","text":"One hijacked GitHub account. That's how one password got breached.","voice":"am_michael","speed":0.95,"asr":"One hijacked GitHub account. That's how 1 password got breached."},
+{"id":"l2","text":"The attacker reached private source code, then the build and release system, and pushed bad code to backend services that pulled customer records.","voice":"am_michael","speed":0.95},
+{"id":"l3","text":"Taken: names, emails, public keys, and login parameters. Not taken: vaults, recovery keys, or the keys that protect them.","voice":"am_michael","speed":0.95},
+{"id":"l4","text":"No sign the stolen tokens were ever used.","voice":"am_michael","speed":0.95},
+{"id":"l5","text":"The account is disabled. Tokens revoked. Credentials rotated. Codes now ten characters.","voice":"am_michael","speed":0.95},
+{"id":"l6","text":"Still unknown: how the account was hijacked. And expect phishing emails. Go direct. Don't click.","voice":"am_michael","speed":0.95}
+]
