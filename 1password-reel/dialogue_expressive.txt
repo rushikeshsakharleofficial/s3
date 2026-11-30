@@ -1,0 +1,12 @@
+Read this as a casual two-person chat. Rohan is curious, youthful and expressive. Meera is calm, warm and confident. Keep short natural pauses between lines.
+
+Rohan: (shocked, fast) Wait, 1Password got breached through one GitHub account? How?
+Meera: (calm, slight smirk) One employee account. Imagine a society watchman who hands over keys to anyone holding a valid visitor slip.
+Rohan: (worried) So the attacker just walked in? What did they reach?
+Meera: (serious, low) Private source code. ... Then the build and release system.
+Rohan: (confused) The build system? Why is that scarier than the code?
+Meera: (grave, steady) Because it holds powerful secrets. Reports say they pushed bad code to backend services, and those pulled customer records.
+Rohan: (anxious) Hmm. So the vaults are gone? Should everyone panic?
+Meera: (reassuring, warm) No. Vaults and recovery keys were not taken. Names, emails and public keys were.
+Rohan: (relieved, eager) Okay, what can I do in five minutes on my own repos?
+Meera: (confident, punchy) Swap long-lived tokens for short-lived tokens, and turn on 2FA. Save this for your next deploy.
