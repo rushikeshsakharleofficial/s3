@@ -1,0 +1,1 @@
+{"name":"sysupdate-enabled-reel","private":true,"version":"1.0.0","scripts":{"render":"remotion render src/index.ts Reel out/reel-silent.mp4 --concurrency=4","cover":"remotion still src/index.ts Cover out/cover.png"},"dependencies":{"@remotion/cli":"^4.0.548","@types/react":"^18.3.32","react":"^18.3.1","react-dom":"^18.3.1","remotion":"^4.0.548","typescript":"^7.0.2"}}

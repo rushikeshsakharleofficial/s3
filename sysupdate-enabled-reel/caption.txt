@@ -1,0 +1,14 @@
+Same Linux service. Nobody enabled it. So why did your check suddenly turn green? 🟢
+
+In the systemd 263 release candidate, units the vendor enabled with a .wants/, .requires/ or .upholds/ symlink under /usr are now reported as "enabled", so systemctl is-enabled can exit 0 where it used to exit 1. If your Linux service monitoring branches on that exit code, the result can flip without the service starting or stopping.
+
+Enabled means it's set to come up at boot. Running is a different question. For runtime state, use systemctl is-active.
+
+Examples in the video are illustrative, not lab output, and not every unit changes. Check your own hosts with systemctl --version before your next upgrade.
+
+Source: official systemd v263-rc2 release notes
+https://github.com/systemd/systemd/releases/tag/v263-rc2
+
+Save this before your next Linux upgrade. 🔖
+
+#sysadmin #linux #systemd #devops #sre
