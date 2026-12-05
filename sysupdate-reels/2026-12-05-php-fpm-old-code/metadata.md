@@ -32,6 +32,7 @@ humanizer:  0 artefacts; heuristic score 44.1 -> 62.3 (REVIEW). Local heuristic 
 ## Cover
 - Text: **PHP PATCHED. SITE STILL OLD?** on cream, one amber tag (OLD RUNTIME), logo top-left. Files: `exports/cover_1080x1920.png`; checked in the 3:4 grid crop (`lab/cover_grid_3x4_crop.png`).
 - Alternate (navy cut): `exports/cover_navy-alt.png`.
+- **Canva cover (editable, cream theme):** `exports/cover_canva_1080x1920.png`. Edit: https://www.canva.com/d/ZgJZa8d4cM440cG (9:16 copy, design `DAHc5x3eYdY`). The first generation (`DAHc5p-LZYU`, https://canva.link/ijzxn7fo0rs2rxt) came out 1080x1512 with the headline on two lines. Known polish items on the 9:16 copy: "OLD?" wraps to a third line, and the logo sits at y 60-160, inside the top overlay band (move it to about y 200).
 
 ## Alt text
 Cream paper-cut cards. A CLI card with a green "PHP PATCHED" stamp sits next to a website card tagged "OLD RUNTIME". Headline: "PHP patched. Site still old?"
