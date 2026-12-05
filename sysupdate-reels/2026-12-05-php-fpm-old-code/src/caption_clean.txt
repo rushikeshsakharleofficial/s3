@@ -1,0 +1,11 @@
+PHP-FPM running old version after update? Your terminal can say patched while the site still runs old code.
+
+Two common causes: the old PHP-FPM workers never reloaded, or the site still points at an older PHP-FPM socket. Reload the right service, fix the handler, then test a real request to the site. Php -v only checks the CLI.
+
+On distro packages, compare the package build with your vendor's advisory. The upstream version number can hide backported fixes.
+
+Patching doesn't remove a web shell that's already there.
+
+Save this for your next patch window.
+
+#PHP #Linux #sysadmin

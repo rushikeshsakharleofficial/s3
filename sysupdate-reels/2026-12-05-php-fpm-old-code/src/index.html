@@ -1,0 +1,165 @@
+<!doctype html><html><head><meta charset="utf-8"><title>SysUpdate runbook: PHP patched, site still old</title>
+<link rel="stylesheet" href="/core/fonts/fonts.css">
+<style>
+:root{--paper:#f3e8cf;--card:#fffaf0;--under:#e4d4ab;--ink:#14213f;--mute:#5b6685;--amber:#f0a21b;--amberdk:#a86400;--green:#2f9e6e;--tmute:#97a3c2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Fredoka',sans-serif;background:var(--paper);color:var(--ink)}
+#grain{position:absolute;inset:0;opacity:.12;mix-blend-mode:multiply;pointer-events:none;z-index:60;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .1  0 0 0 0 .13  0 0 0 0 .25  0 0 0 .9 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+.abs{position:absolute;will-change:transform,opacity}
+.wrap{filter:drop-shadow(0 12px 14px rgba(20,33,63,.20)) drop-shadow(3px 4px 0 rgba(20,33,63,.10))}
+.paper{position:relative;width:100%;height:100%;background:var(--card);color:var(--ink);padding:16px 22px}
+.paper.under{position:absolute;inset:0;background:var(--under);padding:0}
+.paper.amb{box-shadow:inset 0 0 0 7px var(--amber)}
+.paper.grn{background:#e2f2e8;box-shadow:inset 0 0 0 7px var(--green)}
+.paper.dark{background:var(--ink);color:var(--paper)}
+.lbl{font:600 25px 'DejaVu Sans Mono',monospace;letter-spacing:.06em;opacity:.72}
+.big{font-weight:700;font-size:46px;line-height:1.04;margin-top:6px}
+.sub{font:500 27px 'DejaVu Sans Mono',monospace;margin-top:8px}
+.chip{display:inline-block;font:700 27px 'DejaVu Sans Mono',monospace;letter-spacing:.05em;padding:6px 16px;border-radius:12px;background:var(--ink);color:var(--paper)}
+.chip.amb{background:var(--amber);color:var(--ink)}.chip.grn{background:var(--green);color:#fff}.chip.ln{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+.h1{font-weight:700;font-size:84px;line-height:1.03;color:var(--ink);letter-spacing:-.01em}
+.h1 em{font-style:normal;text-decoration:underline;text-decoration-thickness:7px;text-underline-offset:9px}
+.h1 em.amb{text-decoration:none;background:var(--amber);padding:0 14px;border-radius:12px;margin-left:-6px}
+.h2{font-weight:600;font-size:48px;line-height:1.1;color:var(--ink)}
+.term{background:#0b1226;border:6px solid var(--paper);border-radius:20px;box-shadow:0 12px 16px rgba(20,33,63,.28);padding:20px 26px}
+.ln{font:500 28px/1.5 'DejaVu Sans Mono',monospace;color:#f3e8cf;white-space:pre-wrap;word-break:break-all}
+.ln .p{color:#c9bfa4}.ln .bad{color:#f6b73c;font-weight:700}.ln .ok{color:#fff;font-weight:700}.ln .vf{color:#5fe0a3;font-weight:700}.ln .dim{color:var(--tmute)}
+.cap{font:700 58px/1.12 'Fredoka',sans-serif;color:var(--ink);text-align:center;-webkit-text-stroke:12px var(--paper);paint-order:stroke fill}
+</style></head><body><div id="stage"><div id="grain"></div></div>
+<script>
+const W=1080,H=1920,DUR=44.6;
+const C={ink:'#14213f',amber:'#f0a21b',green:'#2f9e6e'};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),eo=x=>1-Math.pow(1-clamp(x),3),seg=(t,a,b)=>clamp((t-a)/(b-a)),lerp=(a,b,u)=>a+(b-a)*u;
+const stage=document.getElementById('stage'),items=[];
+const COVER=new URLSearchParams(location.search).has('cover');
+function rnd(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+function cut(w,h,seed){const r=rnd(seed),j=()=>(r()*4-2),pts=[],n=5;
+ for(let i=0;i<=n;i++)pts.push([i/n*w+(i%n?j():0),(i==0||i==n?0:j())]);for(let i=1;i<=3;i++)pts.push([w+j(),i/4*h]);
+ for(let i=n;i>=0;i--)pts.push([i/n*w+(i%n?j():0),h+(i==0||i==n?0:j())]);for(let i=3;i>=1;i--)pts.push([j(),i/4*h]);
+ return 'polygon('+pts.map(p=>p[0].toFixed(1)+'px '+p[1].toFixed(1)+'px').join(',')+')'}
+function add(o){const d=document.createElement('div');d.className='abs '+(o.cls||'');
+ if(o.paper){d.classList.add('wrap');const cp=cut(o.w,o.h,o.seed||7);
+  d.innerHTML=`<div class="paper under" style="clip-path:${cp};transform:translate(9px,10px) rotate(1.3deg)"></div><div class="paper ${o.paper===true?'':o.paper}" style="clip-path:${cp}">${o.html}</div>`;o.pe=d.querySelector('.paper:not(.under)')}
+ else d.innerHTML=o.html||'';
+ Object.assign(d.style,{left:o.x+'px',top:o.y+'px',zIndex:o.z||5});if(o.w)d.style.width=o.w+'px';if(o.h)d.style.height=o.h+'px';
+ stage.appendChild(d);o.el=d;o.rot=o.rot||0;items.push(o);return o}
+/* logo + step chip */
+add({x:64,y:192,a:0,b:DUR,z:20,html:'<img id="logo" src="sysupdate-logo.png" style="height:74px;display:block">'});
+const CH=[[0,6.2,'RUNBOOK · SYMPTOM'],[6.2,15.6,'STEP 1 · OLD WORKERS'],[15.6,26.5,'STEP 2 · WRONG HANDLER'],[26.5,31.2,'STEP 3 · VERIFY'],[31.2,38.9,'STEP 3 · DISTRO BUILD'],[38.9,DUR,'AFTER THE PATCH']];
+const chip=add({x:420,y:214,w:596,a:0,b:DUR,z:20,html:'<div style="text-align:right"><span class="chip ln" id="chiptxt">RUNBOOK</span></div>'});
+/* headlines */
+const HEAD=[[0.05,6.1,'PHP PATCHED.<br>SITE STILL <em class="amb">OLD?</em>'],[6.3,15.5,'Same connection.<br><em>New workers.</em>'],[15.7,26.4,'Fix the <em>handler</em>,<br>not the service.'],
+ [26.6,31.1,'Prove it with a<br><em>real request</em>'],[31.3,38.8,'Same version.<br><em>Different build.</em>'],[39.0,DUR,'Patch <em>≠</em> clean']];
+HEAD.forEach(h=>add({x:64,y:292,w:950,a:h[0],b:h[1],z:10,html:`<div class="h1">${h[2]}</div>`}));
+/* ---- 1 HOOK ---- */
+add({x:64,y:560,w:440,h:290,a:0.2,b:6.15,paper:true,seed:11,rot:-1.2,html:`<div class="lbl">CLI · php -v</div><div class="big">PHP 8.3</div><div class="sub" style="margin-top:14px">terminal says patched</div>`});
+add({x:560,y:590,w:440,h:290,a:0.5,b:6.15,paper:true,seed:23,rot:1.2,html:`<div class="lbl">WEBSITE</div><div class="big">yoursite</div><div class="sub" style="margin-top:14px">real requests</div>`});
+add({x:70,y:756,a:0.9,b:6.15,z:14,opf:t=>clamp((t-0.9)/0.1),tf:t=>{const u=eo(seg(t,0.9,1.25));return `scale(${1+1.5*(1-u)}) rotate(${-14+8*u}deg)`},
+ html:`<div style="font:700 44px 'DejaVu Sans Mono',monospace;color:var(--green);border:7px solid var(--green);border-radius:14px;padding:8px 20px;background:rgba(255,250,240,.94);letter-spacing:.05em;box-shadow:0 10px 14px rgba(20,33,63,.22)">PHP PATCHED</div>`});
+add({x:690,y:556,a:1.7,b:6.15,z:14,rot:3,html:`<span class="chip amb" style="font-size:31px;box-shadow:0 8px 12px rgba(20,33,63,.22)">OLD RUNTIME</span>`});
+add({x:64,y:930,w:950,a:2.3,b:6.15,z:12,html:`<div class="h2" style="color:var(--mute)">A patched package is not proof<br>the site runs it.</div>`});
+/* ---- 2/3/4 DIAGRAM ---- */
+const D0=6.2,D1=31.1;
+const webSt=t=>t<26.4?0:(t<29.2?1:2);
+const web=add({x:64,y:560,w:270,h:230,a:D0,b:D1,paper:true,seed:31,html:'',pc:t=>['amb','','grn'][webSt(t)],
+ inner:t=>{const s=webSt(t);return `<div class="lbl">WEBSITE</div><div class="big">yoursite</div><div style="margin-top:14px">${['<span class="chip amb">OLD RUNTIME</span>','<span class="chip ln">CHECKING…</span>','<span class="chip grn">VERIFIED ✓</span>'][s]}</div>`}});
+// step 1: one handler, two workers
+const A0=D0,A1=15.55;
+add({x:410,y:560,w:270,h:230,a:A0,b:A1,paper:true,seed:41,html:`<div class="lbl">PHP-FPM</div><div class="big" style="font-size:40px">php8.3-fpm</div><div class="sub">lab-new.sock</div>`});
+const WK=(x,y,pid,old,a,b,tf,seed)=>add({x,y,w:236,h:118,a,b,paper:true,seed,tf,pc:()=>old?'amb':'',opf:t=>Math.min(clamp((t-a)/0.12),clamp((b-t)/0.2)),
+ html:`<div class="lbl">WORKER</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="font:700 36px 'DejaVu Sans Mono',monospace">${pid}</span><span class="chip ${old?'amb':''}" style="font-size:24px;padding:4px 12px">${old?'OLD':'NEW'}</span></div>`});
+const slideOut=t=>`translateX(${440*eo(seg(t,12.9,13.8))}px)`, slideIn=d=>t=>`translateX(${440*(1-eo(seg(t,13.2+d,14.1+d)))}px)`;
+WK(740,540,9100,true,A0,13.9,slideOut,51); WK(740,672,9101,true,A0,13.9,slideOut,53);
+WK(740,540,10584,false,13.2,A1,slideIn(0),55); WK(740,672,10585,false,13.3,A1,slideIn(.1),57);
+// step 2/3: two handlers
+const B0=15.6;
+const HN=add({x:410,y:500,w:566,h:160,a:B0,b:D1,paper:true,seed:61,html:'',pc:t=>t>=29.2?'grn':'',
+ inner:t=>`<div class="lbl">NEW SERVICE</div><div class="big" style="font-size:42px">lab-new.sock</div>`});
+const HO=add({x:410,y:690,w:566,h:160,a:B0,b:D1,paper:true,seed:63,html:'',pc:t=>t<26.0?'amb':'',
+ inner:t=>`<div class="lbl">OLD SERVICE</div><div class="big" style="font-size:42px">lab-old.sock</div>`});
+add({x:790,y:512,a:20.9,b:23.9,z:14,rot:2,html:`<span class="chip">↻ RESTARTED</span>`});
+add({x:410,y:858,w:566,a:22.4,b:25.6,z:12,html:`<div style="font:700 30px 'DejaVu Sans Mono',monospace;color:var(--amberdk)">↑ connection did not move</div>`});
+add({x:64,y:900,a:D0,b:D1,z:12,html:`<span class="lbl" style="opacity:1;color:var(--mute)">ILLUSTRATION</span>`});
+/* svg lines (ink = ok, amber = old runtime, green = verified) */
+const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('width',W);svg.setAttribute('height',H);
+Object.assign(svg.style,{position:'absolute',left:0,top:0,zIndex:4,pointerEvents:'none'});stage.appendChild(svg);
+const mk=()=>{const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('fill','none');p.setAttribute('stroke-width','11');p.setAttribute('stroke-linecap','round');svg.appendChild(p);return p};
+const lWH=mk(),lH1=mk(),lH2=mk(),lB=mk();
+const pk=document.createElementNS(svg.namespaceURI,'circle');pk.setAttribute('r','19');pk.setAttribute('fill',C.ink);pk.setAttribute('stroke','#f3e8cf');pk.setAttribute('stroke-width','6');svg.appendChild(pk);
+const route=document.createElementNS(svg.namespaceURI,'path');route.setAttribute('d','M336,675 C372,675 372,580 410,580 L520,580');const RL=route.getTotalLength();
+/* ---- terminal ---- */
+const TP={x:64,y:935,w:900,h:400};
+const termFrame=(a,b,tag)=>add({x:TP.x,y:TP.y,w:TP.w,h:TP.h,a,b,z:8,html:`<div class="term" style="width:100%;height:100%"><div style="position:absolute;right:20px;top:-24px"><span class="chip" style="background:var(--paper);color:var(--ink);box-shadow:0 4px 8px rgba(20,33,63,.25)">${tag}</span></div></div>`});
+const L=(a,b,y,html)=>add({x:90,y:TP.y+y,w:TP.w-70,a,b,z:9,html:`<div class="ln">${html}</div>`});
+const foot=(a,b,txt)=>add({x:TP.x,y:TP.y+TP.h+20,w:TP.w,a,b,z:9,html:`<div class="lbl" style="color:var(--mute);opacity:1">${txt}</div>`});
+termFrame(9.4,15.5,'LAB');
+L(9.5,15.5,34,`<span class="p">$</span> ls -l /proc/9099/exe`);
+L(10.9,15.5,82,`/proc/9099/exe -&gt; /usr/sbin/php-fpm8.3 <span class="bad">(deleted)</span>`);
+L(12.7,15.5,170,`<span class="p">$</span> systemctl reload php8.3-fpm <span class="dim"># sends SIGUSR2</span>`);
+L(14.0,15.5,254,`<span class="p">$</span> ps -o pid= --ppid 10583<br><span class="ok">10584 10585</span> <span class="dim">← new workers</span>`);
+foot(9.4,15.5,'LAB · restart blocked by policy-rc.d · output trimmed');
+termFrame(16.9,23.5,'LAB');
+L(17.0,23.5,34,`<span class="p">$</span> nginx -T | grep fastcgi_pass`);
+L(18.0,23.5,84,`fastcgi_pass unix:/run/php/<span class="bad">lab-old.sock</span>;`);
+L(20.9,23.5,170,`<span class="p">$</span> kill -USR2 $(cat php8.3-fpm.pid) <span class="dim"># new pool</span>`);
+L(21.9,23.5,222,`<span class="p">$</span> curl -s 127.0.0.1:8081/who.php`);
+L(22.5,23.5,268,`pool=<span class="bad">legacy</span> pid=9105 php=8.3.6`);
+termFrame(23.6,26.45,'LAB');
+L(23.7,26.45,34,`<span class="bad">-</span> fastcgi_pass unix:/run/php/<span class="bad">lab-old.sock</span>;<br><span class="ok">+</span> fastcgi_pass unix:/run/php/<span class="ok">lab-new.sock</span>;`);
+L(25.3,26.45,170,`<span class="p">$</span> nginx -t <span class="ok">→ test is successful</span>`);
+L(25.7,26.45,222,`<span class="p">$</span> nginx -s reload`);
+foot(16.9,26.45,'LAB · same binary, two pools (illustrative)');
+termFrame(26.6,31.1,'LAB · REAL REQUEST');
+L(26.9,31.1,34,`<span class="p">$</span> curl -s 127.0.0.1:8081/who.php`);
+L(28.7,31.1,84,`pool=<span class="vf">new</span> pid=10601 php=8.3.6 <span class="vf">VERIFIED</span>`);
+L(29.4,31.1,170,`<span class="dim">who.php prints three facts.<br>No phpinfo(). Loopback only.</span>`);
+L(30.3,31.1,300,`<s class="dim">$ php -v</s> <span class="dim">→ CLI binary, not your handler</span>`);
+termFrame(31.3,38.8,'LAB · UBUNTU 24.04');
+L(31.5,38.8,34,`<span class="p">$</span> dpkg-query -W php8.3-fpm`);
+L(32.4,38.8,84,`php8.3-fpm  <span class="ok">8.3.6</span>-0ubuntu0.24.04.14`);
+L(34.1,38.8,170,`<span class="p">$</span> zcat …/php8.3-fpm/changelog.Debian.gz | head -3`);
+L(35.0,38.8,222,`php8.3 (8.3.6-0ubuntu0.24.04.14) noble-security;<br>urgency=medium<br>  * <span class="ok">SECURITY UPDATE</span>: Information Leak`);
+add({x:64,y:500,w:440,h:310,a:31.5,b:38.8,paper:true,seed:91,rot:-1,html:`<div class="lbl">YOUR BUILD</div><div class="big" style="font-size:42px">php8.3-fpm<br>8.3.6-0ubuntu…</div><div style="margin-top:16px"><span class="chip ln">upstream 8.3.6</span></div>`});
+add({x:560,y:520,w:440,h:310,a:34.0,b:38.8,paper:true,seed:97,rot:1.2,html:`<div class="lbl">VENDOR ADVISORY</div><div class="big" style="font-size:42px">fixed in this<br>package build?</div><div style="margin-top:16px"><span class="chip">compare</span></div><div class="sub" style="font-size:24px">USN · DSA · RHSA</div>`});
+add({x:480,y:640,a:34.0,b:38.8,z:12,html:`<div style="width:90px;height:90px;border-radius:50%;background:var(--ink);color:var(--paper);font:700 54px/90px Fredoka;text-align:center;box-shadow:0 8px 12px rgba(20,33,63,.28)">=</div>`});
+/* ---- close ---- */
+add({x:64,y:490,w:440,h:300,a:39.1,b:DUR,paper:true,seed:101,rot:-1,html:`<div class="lbl">PATCHED SERVER</div><div class="big">php8.3-fpm<br>PATCHED</div><div class="sub" style="margin-top:12px">vulnerability closed</div>`});
+add({x:420,y:570,w:560,h:230,a:40.5,b:DUR,paper:'dark',seed:103,rot:2.2,z:11,html:`<div class="lbl" style="color:var(--amber);opacity:1">ALREADY THERE</div><div class="big" style="color:var(--amber)">web shell</div><div class="sub">patching does not remove it</div>`});
+add({x:64,y:905,w:950,a:41.5,b:DUR,z:12,html:`<div class="h1" style="font-size:74px">Verify the <em>website</em>,<br>not just the CLI.</div>`});
+add({x:64,y:1130,a:39.1,b:DUR,z:12,html:`<span class="lbl" style="opacity:1;color:var(--mute)">ILLUSTRATION · not lab output</span>`});
+/* ---- captions ---- */
+let CUES=[];
+function chunk(words){const out=[];let cur=[];const fl=()=>{if(cur.length){out.push({s:cur[0].s,e:cur[cur.length-1].e,text:cur.map(w=>w.w).join(' ')});cur=[]}};
+ words.forEach(w=>{cur.push(w);if(/[.:?!]$/.test(w.w)||(/,$/.test(w.w)&&cur.length>=2)||cur.length>=4)fl()});fl();
+ for(let i=0;i<out.length;i++){const n=out[i+1];out[i].e=n?Math.min(n.s-0.02,out[i].e+0.35):Math.min(DUR,out[i].e+0.3)}return out}
+const capEl=add({x:60,y:1415,w:960,a:0,b:DUR,z:30,html:'<div class="cap" id="cap"></div>'});
+/* ---- render ---- */
+function render(t){
+ for(const o of items){if(o===capEl)continue;
+  const vis=t>=o.a&&t<=o.b;o.el.style.display=vis?'block':'none';if(!vis)continue;
+  const inP=eo((t-o.a)/0.38),outP=clamp((o.b-t)/0.25);
+  o.el.style.opacity=o.opf?o.opf(t):Math.min(inP,outP);
+  o.el.style.transform=(o.tf?o.tf(t):`translateY(${(1-inP)*26}px)`)+` rotate(${o.rot}deg)`;
+  if(o.inner){const h=o.inner(t);if(o.pe&&o.pe._h!==h){o.pe.innerHTML=h;o.pe._h=h}}
+  if(o.pc&&o.pe)o.pe.className='paper '+o.pc(t)}
+ let ci=0;CH.forEach((c,i)=>{if(t>=c[0])ci=i});document.getElementById('chiptxt').textContent=CH[ci][2];
+ // lines
+ const inA=t>=D0&&t<A1+0.05, inB=t>=B0&&t<=D1, st=(p,col,op)=>{p.setAttribute('stroke',col);p.setAttribute('stroke-opacity',op)};
+ const aOp=inA?clamp((t-D0)/0.4)*clamp((A1+0.05-t)/0.2):0;
+ lWH.setAttribute('d','M336,675 L410,675');lH1.setAttribute('d','M682,675 C712,675 712,599 740,599');lH2.setAttribute('d','M682,675 C712,675 712,731 740,731');
+ const oldPhase=t<13.5; [lH1,lH2].forEach(p=>st(p,oldPhase?C.amber:C.ink,aOp)); st(lWH,C.ink,aOp);
+ const mv=eo(seg(t,25.7,26.4)),yE=lerp(770,580,mv);
+ lB.setAttribute('d',`M336,675 C372,675 372,${yE} 410,${yE}`);
+ st(lB,t>=29.2?C.green:(t>=26.1?C.ink:C.amber),inB?clamp((t-B0)/0.4):0);
+ const pp=seg(t,27.9,29.0);const pt=route.getPointAtLength(RL*eo(pp));pk.setAttribute('cx',pt.x);pk.setAttribute('cy',pt.y);pk.setAttribute('opacity',(t>=27.8&&t<=29.3)?1:0);
+ // captions
+ const cu=CUES.find(c=>t>=c.s-0.04&&t<=c.e),ce=document.getElementById('cap');ce.textContent=cu?cu.text:'';
+ capEl.el.style.display=COVER?'none':'block';capEl.el.style.opacity=cu?clamp((t-cu.s+0.04)/0.12):0;
+ if(COVER){chip.el.style.display='none';stage.style.transform='translateY(150px)';document.querySelectorAll('.h1').forEach(e=>e.style.fontSize='104px')}
+}
+window.DUR=DUR;window.render=render;
+const logo=document.getElementById('logo');
+Promise.all([fetch('words.json').then(r=>r.json()),document.fonts.ready,logo.decode().catch(()=>0)]).then(([w])=>{CUES=chunk(w);render(0);window.READY=true});
+</script></body></html>

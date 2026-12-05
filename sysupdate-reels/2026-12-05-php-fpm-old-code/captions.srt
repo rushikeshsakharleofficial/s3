@@ -1,0 +1,127 @@
+1
+00:00:00,000 --> 00:00:01,980
+Your terminal says PHP
+
+2
+00:00:02,000 --> 00:00:03,260
+is patched.
+
+3
+00:00:03,280 --> 00:00:04,620
+Your website might still
+
+4
+00:00:04,640 --> 00:00:05,420
+be running the old
+
+5
+00:00:05,440 --> 00:00:06,190
+code.
+
+6
+00:00:06,480 --> 00:00:07,660
+Cause one:
+
+7
+00:00:07,680 --> 00:00:08,940
+the package is patched,
+
+8
+00:00:08,960 --> 00:00:10,620
+but the old PHP-FPM
+
+9
+00:00:10,640 --> 00:00:12,540
+workers are still running.
+
+10
+00:00:12,560 --> 00:00:13,700
+Reload the service,
+
+11
+00:00:13,720 --> 00:00:15,660
+and check they restarted.
+
+12
+00:00:15,680 --> 00:00:16,700
+Cause two:
+
+13
+00:00:16,720 --> 00:00:17,900
+the site still points
+
+14
+00:00:17,920 --> 00:00:19,660
+at an older PHP-FPM
+
+15
+00:00:19,680 --> 00:00:20,780
+socket.
+
+16
+00:00:20,800 --> 00:00:22,060
+Restarting the new service
+
+17
+00:00:22,080 --> 00:00:23,580
+changes nothing.
+
+18
+00:00:23,600 --> 00:00:24,900
+Fix the handler,
+
+19
+00:00:24,920 --> 00:00:26,500
+test, reload.
+
+20
+00:00:26,520 --> 00:00:27,420
+Then prove it with
+
+21
+00:00:27,440 --> 00:00:28,380
+a real request to
+
+22
+00:00:28,400 --> 00:00:29,100
+the site,
+
+23
+00:00:29,120 --> 00:00:31,260
+not just php -v.
+
+24
+00:00:31,280 --> 00:00:32,700
+On distro packages,
+
+25
+00:00:32,720 --> 00:00:33,860
+check the build against
+
+26
+00:00:33,880 --> 00:00:35,500
+your vendor's advisory.
+
+27
+00:00:35,520 --> 00:00:36,860
+The upstream version can
+
+28
+00:00:36,880 --> 00:00:39,020
+hide backported fixes.
+
+29
+00:00:39,040 --> 00:00:41,340
+Patching closes the vulnerability.
+
+30
+00:00:41,360 --> 00:00:42,340
+It doesn't remove a
+
+31
+00:00:42,360 --> 00:00:43,660
+web shell that's already
+
+32
+00:00:43,680 --> 00:00:44,460
+there.

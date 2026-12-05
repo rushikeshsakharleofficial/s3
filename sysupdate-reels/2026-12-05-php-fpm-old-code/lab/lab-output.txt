@@ -1,0 +1,72 @@
+================ BRANCH 1: package updated, old workers still running ================
+
+$ dpkg-query -W -f='${Package} ${Version}\n' php8.3-fpm
+php8.3-fpm 8.3.6-0ubuntu0.24.04.14
+
+$ ps -o pid,lstart,cmd -p 9099
+  PID                  STARTED CMD
+ 9099 Sat Dec  5 21:47:02 2026 php-fpm: master process (/etc/php/8.3/fpm/php-fpm.conf)
+
+$ ls -l /proc/9099/exe
+lrwxrwxrwx 1 root root 0 Dec  5 21:47 /proc/9099/exe -> /usr/sbin/php-fpm8.3
+
+$ ps -o pid= --ppid 9099 | tr '\n' ' '   # worker pids before the update
+ 9100  9101 
+$ apt-get install --reinstall -y -qq -o Dpkg::Options::=--force-confold php8.3-fpm 2>&1 | grep -E 'Setting up php8.3-fpm|policy-rc.d'
+Setting up php8.3-fpm (8.3.6-0ubuntu0.24.04.14) ...
+invoke-rc.d: policy-rc.d denied execution of restart.
+invoke-rc.d: policy-rc.d denied execution of restart.
+
+$ ls -l /proc/9099/exe
+lrwxrwxrwx 1 root root 0 Dec  5 21:47 /proc/9099/exe -> /usr/sbin/php-fpm8.3 (deleted)
+
+$ curl -s 127.0.0.1:8081/who-new.php   # served by pre-update workers
+pool=new pid=9100 php=8.3.6
+
+$ ps -o pid,lstart,cmd -p 9099   # master predates the package files
+  PID                  STARTED CMD
+ 9099 Sat Dec  5 21:47:02 2026 php-fpm: master process (/etc/php/8.3/fpm/php-fpm.conf)
+--- fix: graceful reload (what 'systemctl reload php8.3-fpm' sends: SIGUSR2)
+
+$ kill -USR2 9099; sleep 2; echo; true
+
+
+$ echo old master 9099 -> new master 10583
+
+$ ls -l /proc/10583/exe
+lrwxrwxrwx 1 root root 0 Dec  5 21:47 /proc/10583/exe -> /usr/sbin/php-fpm8.3
+
+$ ps -o pid= --ppid 10583 | tr '\n' ' '   # worker pids after reload
+10584 10585 
+$ curl -s 127.0.0.1:8081/who-new.php   # served by post-reload workers
+pool=new pid=10584 php=8.3.6
+
+================ BRANCH 2: site points at the wrong pool ================
+
+$ nginx -T 2>/dev/null | grep fastcgi_pass
+        fastcgi_pass unix:/run/php/lab-new.sock;
+        fastcgi_pass unix:/run/php/lab-old.sock;   # Branch 2 starts pointing here
+
+$ ss -xlp | grep -E 'lab-(old|new)' | sed -E 's/ +/ /g' | cut -c1-150
+u_str LISTEN 0 4096 /run/php/lab-new.sock 20566 * 0 users:(("php-fpm8.3",pid=10585,fd=6),("php-fpm8.3",pid=10584,fd=6),("php-fpm8.3",pid=10583,fd=8))
+u_str LISTEN 0 4096 /run/php/lab-old.sock 19289 * 0 users:(("php-fpm-legacy",pid=9105,fd=6),("php-fpm-legacy",pid=9104,fd=6),("php-fpm-legacy",pid=910
+
+$ curl -s 127.0.0.1:8081/who.php
+pool=legacy pid=9104 php=8.3.6
+--- 'fix' attempt on the WRONG service: reload the new pool
+
+$ kill -USR2 $(cat /run/php/php8.3-fpm.pid); sleep 2; curl -s 127.0.0.1:8081/who.php
+pool=legacy pid=9105 php=8.3.6
+--- real fix: correct the handler, test, reload nginx
+
+$ nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+$ nginx -s reload; sleep 1; nginx -T 2>/dev/null | grep fastcgi_pass
+2026/12/05 21:47:11 [notice] 10606#10606: signal process started
+        fastcgi_pass unix:/run/php/lab-new.sock;
+        fastcgi_pass unix:/run/php/lab-new.sock;   # Branch 2 starts pointing here
+
+$ curl -s 127.0.0.1:8081/who.php
+pool=new pid=10601 php=8.3.6
