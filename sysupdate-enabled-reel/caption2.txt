@@ -1,0 +1,13 @@
+Your Linux service check turned green. Nobody enabled it. 🟢
+
+systemd 263-rc2 changes what systemctl is-enabled reports for units the vendor already enabled with a symlink under /usr. They used to read "disabled" and exit 1. Now they read "enabled" and exit 0.
+
+If your Linux service monitoring branches on that exit code, a check can flip with no start or stop. Only certain vendor-enabled units are affected, so test your own hosts.
+
+Enabled means set to start at boot. Running is a different question. For runtime state, use systemctl is-active.
+
+Save this before your next Linux upgrade.
+
+Source: official systemd v263-rc2 release notes (link in the first comment). The video example is illustrative.
+
+#systemd #linux #sysadmin #devops #sre
