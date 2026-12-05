@@ -2,7 +2,39 @@
 
 Status: **draft, not published**. Nothing posted or scheduled.
 
-## Caption (copy-ready)
+## Caption v2 (SEO, recommended; also saved as `caption_final.txt`)
+```
+PHP-FPM running old version after update? Your terminal says patched, but the site can still be running the old code.
+
+Two causes I reproduced in an isolated lab:
+
+1. The package updated. The old PHP-FPM workers kept running. Reload PHP-FPM after update, then check that the worker PIDs changed.
+2. The site still pointed at an older PHP-FPM socket. Restarting the new service didn't move anything. I had to fix fastcgi_pass, run nginx -t and reload nginx.
+
+To verify the PHP patch, send a real request to the site. The command php -v isn't a site check. It only tests the CLI.
+
+On Ubuntu and Debian, an upstream 8.3.6 can still carry backported fixes. Compare your package build with the vendor advisory.
+
+A patch won't remove a web shell that's already there.
+
+Save this for your next patch window.
+
+#PHP #Linux #sysadmin #nginx
+```
+
+Receipt:
+```
+CAPTION READY
+job:        A - the reel carries the hook
+visible:    117 of 125 characters before the cut (first line lands whole)
+ask:        one, "Save this for your next patch window."
+hashtags:   4 (#PHP #Linux #sysadmin #nginx)
+search:     "PHP-FPM running old version after update" (line 1); "Reload PHP-FPM after update" and "verify the PHP patch" (body)
+linter:     READY (caption.py, 830 / 2200 characters)
+humanizer:  0 artefacts; local heuristic 55.3 (REVIEW; weakest: sentence-length variation). Not a claim about any external detector.
+```
+
+## Caption v1 (shorter alternative)
 ```
 PHP-FPM running old version after update? Your terminal can say patched while the site still runs old code.
 
