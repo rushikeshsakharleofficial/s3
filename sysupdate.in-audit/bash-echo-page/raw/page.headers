@@ -1,0 +1,18 @@
+HTTP/1.1 200 Connection Established
+
+HTTP/1.1 200 OK
+Connection: close
+Content-Length: 79118
+Connection: Keep-Alive
+Content-Type: text/html; charset=UTF-8
+Date: Sun, 06 Dec 2026 06:10:49 GMT
+Etag: "767-1796537449;;;"
+Keep-Alive: timeout=5, max=100
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Referrer-Policy: strict-origin-when-cross-origin
+Server: LiteSpeed
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Litespeed-Cache: miss
+
